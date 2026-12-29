@@ -344,6 +344,14 @@ nav a[aria-current=page]{border-color:var(--foil)}
     <div id="acct" hidden>
       <h3 style="margin-top:6px">Conta</h3>
       <div class="cfgbox"><b id="acctname"></b>Suas cartas ficam salvas na sua conta.</div>
+      <div id="addmail" hidden>
+        <p>Sua conta ainda entra só com nome de usuário. Adicione um e-mail para poder recuperar a senha se esquecer.</p>
+        <form id="mailform" class="acts" novalidate>
+          <input id="newmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="seu@email.com" aria-label="E-mail para recuperar a senha" style="flex:1 1 200px;height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px">
+          <button class="btn main" id="mailgo">Adicionar e-mail</button>
+        </form>
+        <p id="mailmsg" role="status" style="margin-top:-2px"></p>
+      </div>
       <div class="acts"><button class="btn" id="logout">Sair da conta</button></div>
     </div>
     <h3 id="pastash" style="margin-top:6px">Pastas</h3>
@@ -385,6 +393,9 @@ nav a[aria-current=page]{border-color:var(--foil)}
 .ahint{margin:-4px 0 12px;font-size:14px;color:var(--mute)}
 .aerr{min-height:1.4em;margin:0 0 10px;color:var(--red);font-weight:500;font-size:15px}
 #ago{width:100%}
+.alinks{text-align:center;margin-top:10px}
+.alink{background:none;border:0;color:var(--red);font-weight:500;min-height:44px;padding:0 10px;text-decoration:underline;text-underline-offset:3px}
+.aok{margin:0 0 10px;color:var(--ok);font-weight:500;font-size:15px}
 .aload{padding:20px 0;color:var(--mute);text-align:center}
 .aload .btn{margin-top:12px}
 </style>
@@ -394,22 +405,29 @@ nav a[aria-current=page]{border-color:var(--foil)}
     <p class="atag">Sua coleção de cartas Pokémon, com um espaço para cada Pokémon.</p>
     <div class="aload" id="aload"><span id="aloadtxt">Carregando…</span><br><button class="btn" id="areload" hidden>Tentar de novo</button></div>
     <form id="aform" hidden novalidate>
+      <h2 id="areset" hidden style="margin:0 0 8px;font-size:22px">Esqueci minha senha</h2>
+      <p class="ahint" id="aresethint" hidden style="margin:0 0 14px">Digite o e-mail da sua conta. Vamos mandar um link para você criar uma senha nova.</p>
       <div class="seg atabs" role="group" aria-label="Entrar ou criar conta">
         <button type="button" data-m="in" aria-pressed="true">Entrar</button>
         <button type="button" data-m="up" aria-pressed="false">Criar conta</button>
       </div>
-      <label class="fld">Nome de usuário
-        <input id="au" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+      <label class="fld"><span id="aulabel">E-mail ou nome de usuário</span>
+        <input id="au" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100">
       </label>
-      <label class="fld">Senha
+      <label class="fld" id="apw">Senha
         <input id="ap" type="password" autocomplete="current-password">
       </label>
       <label class="fld" id="ap2w" hidden>Repita a senha
         <input id="ap2" type="password" autocomplete="new-password">
       </label>
-      <p class="ahint" id="ahint" hidden>Use de 3 a 20 letras, números, ponto, traço ou sublinhado. A senha precisa de pelo menos 6 caracteres. Guarde bem a senha: como o app não pede e-mail, não dá para recuperá-la.</p>
+      <p class="ahint" id="ahint" hidden>A senha precisa de pelo menos 6 caracteres. Se um dia esquecer, dá para receber no e-mail um link para criar outra.</p>
       <p class="aerr" id="aerr" role="alert"></p>
+      <p class="aok" id="aok" role="status" hidden></p>
       <button class="btn main" id="ago">Entrar</button>
+      <div class="alinks">
+        <button type="button" class="alink" id="aforgot">Esqueci minha senha</button>
+        <button type="button" class="alink" id="aback" hidden>Voltar para entrar</button>
+      </div>
     </form>
   </div>
 </div>
@@ -905,31 +923,61 @@ function showAuthForm() {
   $('aerr').textContent = '';
   setTimeout(() => $('au').focus(), 50);
 }
+// modos: 'in' = entrar, 'up' = criar conta, 'reset' = esqueci minha senha
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const USER = /^[a-z0-9._-]{3,20}$/;
 function setMode(m) {
   mode = m;
   document.querySelectorAll('.atabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  document.querySelector('.atabs').hidden = m === 'reset';
+  $('areset').hidden = $('aresethint').hidden = m !== 'reset';
+  $('apw').hidden = m === 'reset';
   $('ap2w').hidden = m !== 'up'; $('ahint').hidden = m !== 'up';
+  $('aulabel').textContent = m === 'in' ? 'E-mail ou nome de usuário' : 'E-mail';
+  $('au').autocomplete = m === 'up' ? 'email' : 'username';
   $('ap').autocomplete = m === 'up' ? 'new-password' : 'current-password';
-  $('ago').textContent = m === 'up' ? 'Criar conta' : 'Entrar';
-  $('aerr').textContent = '';
+  $('ago').textContent = m === 'up' ? 'Criar conta' : m === 'reset' ? 'Enviar link' : 'Entrar';
+  $('aforgot').hidden = m !== 'in'; $('aback').hidden = m !== 'reset';
+  $('aerr').textContent = ''; $('aok').hidden = true;
 }
 document.querySelectorAll('.atabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+$('aforgot').addEventListener('click', () => { setMode('reset'); $('au').focus(); });
+$('aback').addEventListener('click', () => { setMode('in'); $('au').focus(); });
 $('areload').addEventListener('click', () => location.reload());
 $('aform').addEventListener('submit', async e => {
   e.preventDefault();
   const u = $('au').value.trim().toLowerCase(), p = $('ap').value;
   const err = t => { $('aerr').textContent = t; };
-  if (!/^[a-z0-9._-]{3,20}$/.test(u)) return err('Use de 3 a 20 letras, números, ponto, traço ou sublinhado, sem espaços nem acentos.');
-  if (p.length < 6) return err('A senha precisa ter pelo menos 6 caracteres.');
+  $('aok').hidden = true;
+  if (mode === 'in' && !EMAIL.test(u) && !USER.test(u)) return err('Digite seu e-mail, ou o nome de usuário se sua conta for das antigas.');
+  if (mode !== 'in' && !EMAIL.test(u)) return err('Digite um e-mail válido.');
+  if (mode !== 'reset' && p.length < 6) return err('A senha precisa ter pelo menos 6 caracteres.');
   if (mode === 'up' && p !== $('ap2').value) return err('As duas senhas não estão iguais.');
   if (!app.cloud) return err('Ainda conectando. Tente de novo em alguns segundos.');
   $('ago').disabled = true; err('');
   try {
-    if (mode === 'up') await app.cloud.signUp(u, p); else await app.cloud.signIn(u, p);
-    showAuthLoading('Abrindo sua coleção…');
-    $('ap').value = ''; $('ap2').value = '';
+    if (mode === 'reset') {
+      await app.cloud.resetPassword(u);
+      $('aok').textContent = 'Se existir uma conta com esse e-mail, o link chega em alguns minutos. Confira também o spam.';
+      $('aok').hidden = false;
+    } else {
+      if (mode === 'up') await app.cloud.signUp(u, p); else await app.cloud.signIn(u, p);
+      showAuthLoading('Abrindo sua coleção…');
+      $('ap').value = ''; $('ap2').value = '';
+    }
   } catch (x) { err(x.message); }
   $('ago').disabled = false;
+});
+$('mailform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('newmail').value.trim().toLowerCase();
+  if (!EMAIL.test(m)) { $('mailmsg').textContent = 'Digite um e-mail válido.'; return; }
+  $('mailgo').disabled = true; $('mailmsg').textContent = 'Enviando…';
+  try {
+    await app.cloud.addEmail(m);
+    $('mailmsg').textContent = `Mandamos um link para ${m}. Depois de clicar nele, você passa a entrar com esse e-mail e a mesma senha. As cartas continuam as mesmas.`;
+  } catch (x) { $('mailmsg').textContent = x.message; }
+  $('mailgo').disabled = false;
 });
 $('logout').addEventListener('click', async () => {
   closeDrawer(); showAuthLoading('Saindo…');
@@ -943,9 +991,10 @@ app.begin = (d, info) => {
   const c = normCfg(d && d.cfg);
   cfg = c || {...DEFAULT_CFG};
   $('auth').hidden = true;
-  $('acct').hidden = false; $('acctname').textContent = info.name;
+  $('acct').hidden = false; $('acctname').textContent = info.email || info.name;
+  $('addmail').hidden = !info.legacy; $('mailmsg').textContent = ''; $('newmail').value = '';
   $('pastash').style.marginTop = '';
-  $('where').textContent = 'Suas cartas ficam salvas na sua conta e aparecem em qualquer aparelho em que você entrar com seu usuário. O app também guarda uma cópia no aparelho, para funcionar sem internet.';
+  $('where').textContent = 'Suas cartas ficam salvas na sua conta e aparecem em qualquer aparelho em que você entrar na sua conta. O app também guarda uma cópia no aparelho, para funcionar sem internet.';
   setStatus('Salvo na nuvem');
   binder = 0; spread = 0; flashN = 0;
   refreshAll(); route();

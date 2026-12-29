@@ -1,6 +1,6 @@
 # Pokédex TCG
 
-Controle da coleção de cartas Pokémon TCG: um espaço para cada um dos 1.025 Pokémon, com o tipo da carta (Normal, Foil ou Full art) e a posição de cada um nas pastas. Cada pessoa entra com nome de usuário e senha e tem a própria coleção, salva na nuvem.
+Controle da coleção de cartas Pokémon TCG: um espaço para cada um dos 1.025 Pokémon, com o tipo da carta (Normal, Foil ou Full art) e a posição de cada um nas pastas. Cada pessoa entra com e-mail e senha e tem a própria coleção, salva na nuvem. Contas antigas, criadas com nome de usuário, continuam entrando pelo nome.
 
 Sem o Firebase configurado (`firebase-config.js` com `null`), o app funciona sem login e guarda tudo só no aparelho.
 
@@ -61,11 +61,16 @@ Abra o endereço no Chrome do Android, toque no menu ⋮ e escolha **Instalar ap
 
 ## Senhas esquecidas
 
-Como o app não pede e-mail, não tem como recuperar uma senha. Se alguém esquecer, apague a conta em **Authentication → Usuários**. A pessoa cria uma conta nova e restaura um backup. Por isso vale fazer backup de vez em quando.
+Na tela de entrar, **Esqueci minha senha** manda um link para o e-mail da conta. O plano gratuito permite 150 desses e-mails por dia.
+
+- Para os e-mails saírem em português, abra **Authentication → Modelos**, clique no lápis do modelo **Redefinição de senha** e escolha o idioma **Português (Brasil)**. Faça o mesmo em **Alteração de endereço de e-mail** e **Verificação de endereço de e-mail**.
+- Os e-mails saem de um endereço `noreply@SEU-PROJETO.firebaseapp.com` e às vezes caem no spam.
+- Contas antigas, de nome de usuário, não têm e-mail para receber o link. Quem tem uma conta assim pode ir em **Configurações → Adicionar e-mail**: o Firebase manda um link de confirmação e, depois do clique, a pessoa passa a entrar com o e-mail e a mesma senha, com as mesmas cartas.
+- Se alguém de conta antiga esquecer a senha antes de adicionar o e-mail, apague a conta em **Authentication → Usuários**. A pessoa cria uma conta nova e restaura um backup.
 
 ## Ao atualizar o app
 
-Depois de trocar arquivos no repositório, aumente o número em `CACHE = 'pokedex-tcg-v5'` no arquivo `sw.js` (por exemplo para `v6`), para os celulares baixarem a versão nova.
+Depois de trocar arquivos no repositório, aumente o número em `CACHE = 'pokedex-tcg-v6'` no arquivo `sw.js` (por exemplo para `v7`), para os celulares baixarem a versão nova.
 
 ## Créditos
 

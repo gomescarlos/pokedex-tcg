@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir rápido e funcionar sem internet.
 // Ao publicar uma versão nova, mude o número abaixo para os celulares baixarem de novo.
-const CACHE = 'pokedex-tcg-v5';
+const CACHE = 'pokedex-tcg-v6';
 const FILES = [
   './', 'index.html', 'data.js', 'types.css', 'firebase-config.js', 'cloud.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'logo.svg',
