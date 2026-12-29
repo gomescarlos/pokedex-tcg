@@ -161,6 +161,14 @@ nav a[aria-current=page]{border-color:var(--foil)}
 .bnav{max-width:880px;margin-left:auto;margin-right:auto}
 .page{background:#34343f;border-radius:10px;padding:10px}
 .page h3{margin:0 0 8px;font-size:14px;font-weight:500;opacity:.85;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.spread.stack .page h3{display:block}
+.spread.stack .page h3 span{display:block}
+.spread{position:relative;perspective:1800px}
+.flip,.under{position:absolute;z-index:3;pointer-events:none}
+.flip{transform-style:preserve-3d}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .face>.page,.under>.page{height:100%;margin:0}
+.flip .back{transform:rotateY(180deg)}
 .page.blank{display:grid;place-items:center;color:rgba(255,255,255,.4);font-size:14px;min-height:200px}
 .slots{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px}
 .slot{border-radius:8px;background:#f5f5f7;color:#17171c;aspect-ratio:63/88;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -585,15 +593,73 @@ function drawBinder() {
   const a = binder * perBinder() + 1, z = Math.min(TOTAL, a + perBinder() - 1);
   $('btitle').textContent = `Pasta ${binder + 1} · nº ${fmt(a)} a ${fmt(a + perBinder() - 1)}`;
   $('bstat').textContent = a > TOTAL ? 'livre para Pokémon novos' : `${fmt(countRange(a, z))} de ${fmt(z - a + 1)} cartas`;
+  endFlip();
   $('spread').innerHTML = cfg.fb ? pageHtml(spread * 2 - 1) + pageHtml(spread * 2) : pageHtml(spread === 0 ? -1 : 'back') + pageHtml(spread);
   $('sr').value = spread;
   $('prev').disabled = spread === 0; $('next').disabled = spread >= lastSpread();
   document.querySelectorAll('#bsel button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.b === binder));
+  fitLegend();
 }
+function fitLegend() {
+  const sp = $('spread'), h = sp.querySelector('.page h3');
+  if (!h || !h.offsetWidth) return;
+  sp.classList.remove('stack');
+  const keep = h.innerHTML, P = pagesPer();
+  h.innerHTML = cfg.fb ? `<span>Página ${P}</span><span>Folha ${Math.ceil(P / 2)}, frente</span>` : `<span>Folha ${P}</span>`;
+  const s = h.children;
+  const wraps = s.length > 1 && s[1].offsetTop > s[0].offsetTop + 2;
+  h.innerHTML = keep;
+  sp.classList.toggle('stack', wraps);
+}
+let fitT = 0;
+addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (view === 'pastas') fitLegend(); }, 120); });
 $('bsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; binder = +b.dataset.b; spread = 0; flashN = 0; drawBinder(); });
-$('prev').addEventListener('click', () => { if (spread > 0) { spread--; flashN = 0; drawBinder(); } });
-$('next').addEventListener('click', () => { if (spread < lastSpread()) { spread++; flashN = 0; drawBinder(); } });
-$('sr').addEventListener('input', e => { spread = +e.target.value; flashN = 0; drawBinder(); });
+// virada de página: a página da direita vira para a esquerda (Avançar) ou o contrário (Voltar)
+let flipping = null;
+function endFlip() {
+  if (!flipping) return;
+  flipping.els.forEach(e => e.remove());
+  flipping.anim && flipping.anim.cancel();
+  flipping = null;
+}
+function turn(dir) {
+  const target = spread + dir;
+  if (target < 0 || target > lastSpread()) return;
+  endFlip();
+  const sp = $('spread');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const oldPages = [...sp.children];
+  const turning = oldPages[dir > 0 ? 1 : 0], stays = oldPages[dir > 0 ? 0 : 1];
+  if (reduce || !turning || !stays || !sp.animate || view !== 'pastas') {
+    spread = target; flashN = 0; drawBinder(); return;
+  }
+  const box = sp.getBoundingClientRect(), r = turning.getBoundingClientRect(), o = stays.getBoundingClientRect();
+  const front = turning.cloneNode(true), under = stays.cloneNode(true);
+  spread = target; flashN = 0; drawBinder();
+  const back = sp.children[dir > 0 ? 0 : 1].cloneNode(true);
+  const place = (el, rect) => Object.assign(el.style, {left: rect.left - box.left + 'px', top: rect.top - box.top + 'px', width: rect.width + 'px', height: rect.height + 'px'});
+  // enquanto a folha vira, o lado de destino ainda mostra a página antiga
+  const u = document.createElement('div'); u.className = 'under'; u.setAttribute('aria-hidden', 'true'); u.append(under); place(u, o);
+  const f = document.createElement('div'); f.className = 'flip'; f.setAttribute('aria-hidden', 'true');
+  const ff = document.createElement('div'); ff.className = 'face'; ff.append(front);
+  const fb = document.createElement('div'); fb.className = 'face back'; fb.append(back);
+  f.append(ff, fb); place(f, r);
+  const gap = dir > 0 ? r.left - o.right : o.left - r.right;
+  f.style.transformOrigin = dir > 0 ? `${-gap / 2}px 50%` : `${r.width + gap / 2}px 50%`;
+  sp.append(u, f);
+  // (sem filter no elemento que gira: ele achataria o 3D e mostraria a página espelhada)
+  const anim = f.animate([
+    {transform: 'rotateY(0deg)'},
+    {transform: `rotateY(${dir > 0 ? -180 : 180}deg)`}
+  ], {duration: 480, easing: 'cubic-bezier(.45,.05,.35,1)'});
+  // sombra leve enquanto a folha está de pé
+  [ff, fb].forEach(face => face.animate([{filter: 'brightness(1)'}, {filter: 'brightness(.8)', offset: .5}, {filter: 'brightness(1)'}], {duration: 480, easing: 'ease-in-out'}));
+  flipping = {els: [u, f], anim: null};
+  anim.onfinish = () => { if (flipping && flipping.els[1] === f) { flipping.els.forEach(e => e.remove()); flipping = null; } };
+}
+$('prev').addEventListener('click', () => turn(-1));
+$('next').addEventListener('click', () => turn(1));
+$('sr').addEventListener('input', e => { endFlip(); spread = +e.target.value; flashN = 0; drawBinder(); });
 $('spread').addEventListener('click', e => { const s = e.target.closest('.slot[data-n]'); if (s) openSheet(+s.dataset.n); });
 function goTo(n) {
   const w = where(n); if (!w) return;

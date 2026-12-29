@@ -65,7 +65,7 @@ Como o app não pede e-mail, não tem como recuperar uma senha. Se alguém esque
 
 ## Ao atualizar o app
 
-Depois de trocar arquivos no repositório, mude o número em `CACHE = 'pokedex-tcg-v4'` no arquivo `sw.js` (por exemplo para `v5`), para os celulares baixarem a versão nova.
+Depois de trocar arquivos no repositório, aumente o número em `CACHE = 'pokedex-tcg-v5'` no arquivo `sw.js` (por exemplo para `v6`), para os celulares baixarem a versão nova.
 
 ## Créditos
 
