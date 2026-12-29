@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Cada pessoa só lê e grava o próprio documento: users/{id da conta}.
+// O documento só aceita os campos do app, com tamanho limitado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'c', 'cfg', 'updated'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.c is map
+        && request.resource.data.c.size() <= 1025
+        && request.resource.data.cfg is map
+        && request.resource.data.cfg.size() <= 4;
+    }
+  }
+}

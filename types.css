@@ -1,0 +1,39 @@
+/* Fundos das cartas full art: um padrão por tipo. Pokémon de dois tipos ganham a carta dividida na diagonal. */
+:root{
+--ty-normal:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><g fill='%23fff' fill-opacity='.22'><circle cx='10' cy='10' r='3.5'/><circle cx='30' cy='30' r='3.5'/></g></svg>") 0 0/40px 40px,linear-gradient(155deg,#c9c9a9,#8c8c6c);
+--ty-fighting:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='none' stroke='%23fff' stroke-opacity='.24' stroke-linecap='round' stroke-linejoin='round' stroke-width='5' d='M-5 15 15-5M0 40 40 0M25 45 45 25'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#e2583e,#901f1a);
+--ty-flying:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='none' stroke='%23fff' stroke-opacity='.24' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 16l8-6 8 6M18 32l8-6 8 6'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#b9a7ff,#6c84d6);
+--ty-poison:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><g fill='%23fff' fill-opacity='.22'><circle cx='12' cy='14' r='6'/><circle cx='29' cy='9' r='3'/><circle cx='27' cy='30' r='4.5'/></g></svg>") 0 0/40px 40px,linear-gradient(155deg,#c76bc9,#772b84);
+--ty-ground:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><g fill='%23fff' fill-opacity='.22'><rect x='2' y='9' width='16' height='3.5' rx='1.75'/><rect x='22' y='9' width='10' height='3.5' rx='1.75'/><rect x='10' y='27' width='22' height='3.5' rx='1.75'/></g></svg>") 0 0/40px 40px,linear-gradient(155deg,#eec97b,#ad7d37);
+--ty-rock:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='%23fff' fill-opacity='.22' d='M4 34 12 20l8 6 6-13 10 21z'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#cdb96c,#86712d);
+--ty-bug:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='none' stroke='%23fff' stroke-opacity='.24' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M20 6l10 6v12l-10 6-10-6V12z'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#c1d43c,#6c8811);
+--ty-ghost:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='%23fff' fill-opacity='.22' d='M13 32V18a7 7 0 0 1 14 0v14l-3.5-3-3.5 3-3.5-3z'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#9177ba,#45316b);
+--ty-steel:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><g fill='%23fff' fill-opacity='.22'><circle cx='8' cy='8' r='2.5'/><circle cx='28' cy='28' r='2.5'/></g><path fill='none' stroke='%23fff' stroke-opacity='.24' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M0 18h40M18 0v40'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#ccd2e2,#7a87a1);
+--ty-fire:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='%23fff' fill-opacity='.22' d='M20 5c4 6 8 9 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-4 0-8 1-12z'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#ff9e57,#d1431a);
+--ty-water:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='none' stroke='%23fff' stroke-opacity='.24' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M0 12q5-6 10 0t10 0 10 0 10 0M0 32q5-6 10 0t10 0 10 0 10 0'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#71a9ff,#2c5cc4);
+--ty-grass:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='%23fff' fill-opacity='.22' d='M8 32C8 18 18 8 32 8 32 22 22 32 8 32z'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#92d85c,#3c8c28);
+--ty-electric:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='%23fff' fill-opacity='.22' d='M22 3 10 21h8l-4 16 16-20h-9l5-14z'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#ffe169,#dca300);
+--ty-psychic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><g fill='none' stroke='%23fff' stroke-opacity='.24' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5'><circle cx='20' cy='20' r='5'/><circle cx='20' cy='20' r='12'/></g></svg>") 0 0/40px 40px,linear-gradient(155deg,#ff7ca4,#c6376b);
+--ty-ice:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='none' stroke='%23fff' stroke-opacity='.24' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M20 8v24M9.6 14l20.8 12M9.6 26l20.8-12'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#aaebf1,#4bb2c1);
+--ty-dragon:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='none' stroke='%23fff' stroke-opacity='.24' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M0 20a10 10 0 0 0 20 0 10 10 0 0 0 20 0M-10 40a10 10 0 0 0 20 0 10 10 0 0 0 20 0 10 10 0 0 0 20 0'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#8d64ff,#4720bf);
+--ty-dark:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='%23fff' fill-opacity='.22' d='M24 8a12 12 0 1 0 0 24 9 9 0 1 1 0-24z'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#8b7464,#3a2c24);
+--ty-fairy:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path fill='%23fff' fill-opacity='.22' d='M20 6l3 11 11 3-11 3-3 11-3-11-11-3 11-3z'/></svg>") 0 0/40px 40px,linear-gradient(155deg,#f5a8d2,#c55e99);
+}
+[data-s=A][data-t1=a]{background:var(--ty-normal)}[data-s=A][data-t2=a] .b2{background:var(--ty-normal)}
+[data-s=A][data-t1=b]{background:var(--ty-fighting)}[data-s=A][data-t2=b] .b2{background:var(--ty-fighting)}
+[data-s=A][data-t1=c]{background:var(--ty-flying)}[data-s=A][data-t2=c] .b2{background:var(--ty-flying)}
+[data-s=A][data-t1=d]{background:var(--ty-poison)}[data-s=A][data-t2=d] .b2{background:var(--ty-poison)}
+[data-s=A][data-t1=e]{background:var(--ty-ground)}[data-s=A][data-t2=e] .b2{background:var(--ty-ground)}
+[data-s=A][data-t1=f]{background:var(--ty-rock)}[data-s=A][data-t2=f] .b2{background:var(--ty-rock)}
+[data-s=A][data-t1=g]{background:var(--ty-bug)}[data-s=A][data-t2=g] .b2{background:var(--ty-bug)}
+[data-s=A][data-t1=h]{background:var(--ty-ghost)}[data-s=A][data-t2=h] .b2{background:var(--ty-ghost)}
+[data-s=A][data-t1=i]{background:var(--ty-steel)}[data-s=A][data-t2=i] .b2{background:var(--ty-steel)}
+[data-s=A][data-t1=j]{background:var(--ty-fire)}[data-s=A][data-t2=j] .b2{background:var(--ty-fire)}
+[data-s=A][data-t1=k]{background:var(--ty-water)}[data-s=A][data-t2=k] .b2{background:var(--ty-water)}
+[data-s=A][data-t1=l]{background:var(--ty-grass)}[data-s=A][data-t2=l] .b2{background:var(--ty-grass)}
+[data-s=A][data-t1=m]{background:var(--ty-electric)}[data-s=A][data-t2=m] .b2{background:var(--ty-electric)}
+[data-s=A][data-t1=n]{background:var(--ty-psychic)}[data-s=A][data-t2=n] .b2{background:var(--ty-psychic)}
+[data-s=A][data-t1=o]{background:var(--ty-ice)}[data-s=A][data-t2=o] .b2{background:var(--ty-ice)}
+[data-s=A][data-t1=p]{background:var(--ty-dragon)}[data-s=A][data-t2=p] .b2{background:var(--ty-dragon)}
+[data-s=A][data-t1=q]{background:var(--ty-dark)}[data-s=A][data-t2=q] .b2{background:var(--ty-dark)}
+[data-s=A][data-t1=r]{background:var(--ty-fairy)}[data-s=A][data-t2=r] .b2{background:var(--ty-fairy)}

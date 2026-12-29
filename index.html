@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokédex TCG</title>
+<meta name="claude:search" content="Controle de coleção de cartas Pokémon TCG organizada como uma Pokédex, com um espaço para cada um dos 1.025 Pokémon. Marque as cartas que tem como normal, foil ou full art, filtre o que falta e veja onde cada carta fica nas suas pastas, configuradas no primeiro acesso. Visual vermelho de Pokédex, silhuetas para as cartas que faltam e brilho nas cartas foil e full art.">
+<meta name="theme-color" content="#dc0a2d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="types.css">
+<style>
+:root{color-scheme:light dark;--red:#dc0a2d;--red2:#a3061f;--bg:light-dark(#ffffff,#131318);--card:light-dark(#f2f2f5,#1e1e25);--ink:light-dark(#17171c,#f1f1f4);--mute:light-dark(#5b5b66,#a7a7b4);--line:light-dark(#e2e2e8,#2d2d37);--foil:#ffcb05;--art:#8b4dff;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--foil);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+.btn{min-height:46px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:0 16px;font-weight:500}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:14px 0}
+header .top{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;flex:none;display:block}
+.gear{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;justify-content:center;padding:0 12px;border:0;border-radius:12px;background:rgba(0,0,0,.22);color:#fff;font-weight:500}
+.gear svg{width:22px;height:22px;flex:none}
+.gear span{display:none}
+@media(min-width:560px){.gear span{display:inline}}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+.save{margin-left:auto;align-self:flex-end;font-size:13px;white-space:nowrap;background:rgba(0,0,0,.22);padding:4px 10px;border-radius:99px}
+.prog{display:flex;align-items:flex-end;gap:14px;margin-top:10px;flex-wrap:wrap}
+.pct{font-size:clamp(40px,10vw,60px);font-weight:700;line-height:.95}
+.prog p{margin:0 0 4px;font-size:16px}
+.prog small{display:block;font-size:14px;opacity:.9}
+.bar{height:12px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .3s}
+nav{position:sticky;top:0;z-index:5;background:var(--red2)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;text-decoration:none;padding:12px 14px;font-weight:500;border-bottom:3px solid transparent;min-height:48px}
+nav svg{width:20px;height:20px;flex:none}
+/* no celular, o menu fica fixo na parte de baixo da tela */
+@media(max-width:700px){
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(0,0,0,.18)}
+nav .wrap{padding:0;gap:0}
+nav a{flex:1 1 0;flex-direction:column;gap:3px;padding:8px 4px;font-size:13px;min-height:62px;border-bottom:0;border-top:3px solid transparent}
+nav a[aria-current=page]{border-top-color:var(--foil)}
+nav svg{width:24px;height:24px}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+nav a[aria-current=page]{border-color:var(--foil)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <img class="logo" src="logo.svg" alt="" width="44" height="44">
+      <h1>Pokédex TCG</h1>
+      <button class="gear" id="opencfg" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
+    </div>
+    <div class="prog">
+      <span class="pct" id="pct"></span>
+      <p><b id="have"></b> de 1.025 Pokémon<small id="kinds"></small></p>
+      <span class="save" id="save">Salvo neste aparelho</span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+</header>
+<nav aria-label="Seções">
+  <div class="wrap">
+    <a href="#lista" data-v="lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="9" rx="1.5"/><rect x="3" y="14.5" width="7.5" height="6.5" rx="1.5"/><rect x="13.5" y="14.5" width="7.5" height="6.5" rx="1.5"/></svg>Pokédex</a>
+    <a href="#pastas" data-v="pastas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5c3.3-1.2 6.6-1 10 .8 3.4-1.8 6.7-2 10-.8v14c-3.3-1.2-6.6-1-10 .8-3.4-1.8-6.7-2-10-.8z"/><path d="M12 6.3v14"/></svg>Pastas</a>
+    <a href="#progresso" data-v="progresso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 17v-6"/><path d="M12 17V5"/><path d="M18 17v-9"/></svg>Progresso</a>
+  </div>
+</nav>
+
+<style>
+/* Carta de Pokémon: usada na lista e nas pastas */
+.pk{position:relative;overflow:hidden;isolation:isolate;border:0;box-shadow:none}
+.pk>*{position:relative;z-index:2}
+.pk>.b2{position:absolute;inset:0;z-index:0;display:none;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.pk[data-s=A]:not([data-t2="-"])>.b2{display:block}
+.pk[data-s=A]::before{content:"";position:absolute;inset:auto 0 0;height:45%;z-index:1;background:linear-gradient(transparent,rgba(0,0,0,.38))}
+.pk[data-s=A] .no,.pk[data-s=A] .nm{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.pk[data-s=F]::after,.pk[data-s=A]::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(112deg,transparent 41%,rgba(255,236,150,.08) 46%,rgba(255,255,255,.15) 50%,rgba(160,210,255,.08) 54%,transparent 59%) 0 0/300% 100% no-repeat;animation:shine 3.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes shine{0%{background-position:100% 0}32%,100%{background-position:0 0}}
+.sp{display:block;width:84px;aspect-ratio:1;background-size:1600% 800%;background-repeat:no-repeat}
+.pk[data-s="-"] .sp{filter:brightness(0);opacity:.18}
+:root[data-theme=dark] .pk[data-s="-"] .sp{filter:brightness(0) invert(1);opacity:.14}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pk[data-s="-"] .sp{filter:brightness(0) invert(1);opacity:.14}}
+.pk>.tg{position:absolute;z-index:4;top:6px;right:6px;display:none;flex-direction:row-reverse;align-items:center;gap:4px;font-style:normal}
+.tg::before{content:"✓";width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+.tg::after{font-size:12px;font-weight:700;line-height:18px;padding:1px 7px;border-radius:99px}
+.pk:not([data-s="-"])>.tg{display:flex}
+.pk[data-s=O] .tg::before{content:"?";background:#7a7a86}
+.pk[data-s=F] .tg::after{content:"Foil";background:var(--foil);color:#1b1b22}
+.pk[data-s=A] .tg::after{content:"Full art";background:var(--art);color:#fff}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding:16px 0 10px}
+.tools input[type=search]{flex:1 1 220px;height:46px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:16px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow-x:auto}
+.seg button{flex:none;border:0;background:none;padding:0 14px;min-height:42px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tools select{flex:1 1 150px;height:46px;border:2px solid var(--line);border-radius:12px;padding:0 44px 0 14px;font-size:16px;appearance:none;-webkit-appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a7a86' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/18px}
+.tools .btn{flex:none}
+.count{color:var(--mute);font-size:14px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding-bottom:40px}
+.card{border-radius:14px;background:var(--card);padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;content-visibility:auto;contain-intrinsic-size:auto 150px}
+.card .no{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.card .nm{font-size:14px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+.card[data-s="-"] .nm{color:var(--mute);font-weight:400}
+.flash{animation:fl 1.6s}
+@keyframes fl{0%,40%{box-shadow:inset 0 0 0 4px var(--red)}}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+</style>
+<main>
+<section id="v-lista" class="wrap">
+  <div class="tools">
+    <input type="search" id="q" placeholder="Buscar por nome ou número" aria-label="Buscar por nome ou número" autocomplete="off">
+    <div class="seg" role="group" aria-label="Mostrar">
+      <button data-f="all" aria-pressed="true">Todos</button>
+      <button data-f="have" aria-pressed="false">Tenho</button>
+      <button data-f="miss" aria-pressed="false">Faltam</button>
+    </div>
+    <select id="gen" aria-label="Geração"></select>
+    <select id="kind" aria-label="Tipo de carta">
+      <option value="">Tipos de carta</option>
+      <option value="N">Normal</option>
+      <option value="F">Foil</option>
+      <option value="A">Full art</option>
+      <option value="O">Sem tipo definido</option>
+    </select>
+    <button class="btn" id="clear" disabled>Limpar filtros</button>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="none" hidden>Nenhum Pokémon com esses filtros.</p>
+</section>
+
+<style>
+.btools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 0 12px}
+.btools .seg{max-width:100%}
+.jump{display:flex;gap:6px;margin-left:auto}
+.jump input{width:96px;height:46px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px}
+.binder{background:#262630;border-radius:18px;padding:14px;color:#fff}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.bhead b{font-size:18px}
+.bhead span{font-size:14px;opacity:.8}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:880px;margin:0 auto}
+.bnav{max-width:880px;margin-left:auto;margin-right:auto}
+.page{background:#34343f;border-radius:10px;padding:10px}
+.page h3{margin:0 0 8px;font-size:14px;font-weight:500;opacity:.85;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.page.blank{display:grid;place-items:center;color:rgba(255,255,255,.4);font-size:14px;min-height:200px}
+.slots{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px}
+.slot{border-radius:8px;background:#f5f5f7;color:#17171c;aspect-ratio:63/88;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.slot[data-s="-"]{background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.slot[data-s="-"] .sp{filter:brightness(0) invert(1)!important;opacity:.16!important}
+.slot .sp{width:78%}
+.slot .no{font-size:13px;font-variant-numeric:tabular-nums}
+.slot .nm{font-size:13px;font-weight:500;line-height:1.15;overflow-wrap:anywhere}
+.slot>.tg{display:none!important}
+.free{border-radius:8px;aspect-ratio:63/88;display:grid;place-items:center;text-align:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);color:rgba(255,255,255,.35);font-size:13px}
+.slots.dense .nm{display:none}
+.bnav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.bnav .btn{background:#34343f;border-color:#34343f;color:#fff;flex:none}
+.bnav input{flex:1;accent-color:var(--foil)}
+.legend{color:var(--mute);font-size:14px;margin:10px 0 40px}
+@media(max-width:560px){.slot .nm{display:none}.binder{padding:10px}.spread{gap:8px}.page{padding:6px}.slots{gap:5px}}
+</style>
+<section id="v-pastas" class="wrap" hidden>
+  <div class="btools">
+    <div class="seg" role="group" aria-label="Pasta" id="bsel"></div>
+    <button class="btn" id="bcfg">Ajustar pastas</button>
+    <form class="jump" id="jump">
+      <input id="jn" type="number" min="1" inputmode="numeric" placeholder="Nº" aria-label="Ir para o número">
+      <button class="btn main">Achar</button>
+    </form>
+  </div>
+  <div class="binder">
+    <div class="bhead"><b id="btitle"></b><span id="bstat"></span></div>
+    <div class="spread" id="spread"></div>
+    <div class="bnav">
+      <button class="btn" id="prev" aria-label="Virar para trás">‹ Voltar</button>
+      <input type="range" id="sr" min="0" value="0" aria-label="Folhear a pasta">
+      <button class="btn" id="next" aria-label="Virar para frente">Avançar ›</button>
+    </div>
+  </div>
+  <p class="legend" id="legend"></p>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;padding:20px 0 40px}
+.stats h2{font-size:22px;margin:0 0 12px;line-height:1.1}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row .t{height:12px;border-radius:99px;background:var(--card);overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--red)}
+.row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.row small{display:block;color:var(--mute);font-size:13px}
+.kinds{display:flex;gap:10px;flex-wrap:wrap}
+.kinds div{flex:1 1 120px;background:var(--card);border-radius:14px;padding:14px}
+.kinds b{display:block;font-size:30px;line-height:1.1}
+.kinds span{font-size:14px;color:var(--mute)}
+.kinds .f{box-shadow:inset 0 0 0 3px var(--foil)}.kinds .a{box-shadow:inset 0 0 0 3px var(--art)}
+</style>
+<section id="v-progresso" class="wrap" hidden>
+  <div class="stats">
+    <div><h2>Por geração</h2><div id="pgen"></div></div>
+    <div><h2>Por pasta</h2><div id="pbind"></div>
+      <h2 style="margin-top:28px">Por tipo de carta</h2><div class="kinds" id="pkind"></div></div>
+  </div>
+</section>
+
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;flex-direction:column;align-items:center;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet{background:var(--bg);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px 24px;margin-top:auto;flex:none}
+@media(min-width:700px){.ov{padding:24px}.sheet{margin:auto;border-radius:22px}}
+#setup{z-index:25}
+.sh{display:flex;gap:14px;align-items:center}
+.sh .sp{width:120px;flex:none;background-color:var(--card);border-radius:16px}
+.sh h2{margin:0;font-size:28px;line-height:1.05}
+.sh p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.loc{background:var(--card);border-radius:14px;padding:12px 14px;margin:16px 0;font-size:15px}
+.loc b{display:block;font-size:17px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:500;font-size:16px}
+.opts button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.opts button[data-k=F][aria-pressed=true]{background:var(--foil);border-color:var(--foil);color:#1b1b22}
+.opts button[data-k=A][aria-pressed=true]{background:var(--art);border-color:var(--art);color:#fff}
+.opts button[data-k=N][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.shf{display:flex;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.shf .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b1b22;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 24px);font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+@media(max-width:700px){.toast{bottom:calc(82px + env(safe-area-inset-bottom))}}
+.toast button{background:none;border:0;color:var(--foil);font-weight:700;min-height:40px;padding:0 8px}
+</style>
+<div class="ov" id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sname">
+    <div class="sh">
+      <span class="sp" id="ssp"></span>
+      <div><p id="sno"></p><h2 id="sname"></h2><p id="sgen"></p></div>
+    </div>
+    <div class="loc" id="sloc"></div>
+    <div class="opts" id="sopts">
+      <button data-k="-">Não tenho</button>
+      <button data-k="N">Normal</button>
+      <button data-k="F">Foil</button>
+      <button data-k="A">Full art</button>
+    </div>
+    <div class="shf">
+      <button class="btn" id="sgo">Ver na pasta</button>
+      <button class="btn main" id="sclose">Pronto</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.setup h2{margin:0 0 6px;font-size:26px;line-height:1.1}
+.setup>p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.fld{display:block;margin-bottom:14px;font-weight:500}
+.fld small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.fld input{display:block;width:100%;height:50px;margin-top:6px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);font-size:18px}
+.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chips button{min-height:40px;min-width:52px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog{display:flex;align-items:center;gap:12px;min-height:48px;margin:-4px 0 14px;font-weight:500;cursor:pointer}
+.tog input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+.sum{background:var(--card);border-radius:14px;padding:12px 14px;margin:4px 0 16px;font-size:15px}
+.sum b{display:block;font-size:20px}
+.sum span{display:block;color:var(--mute);margin-top:4px}
+.setup .acts{display:flex;gap:10px}
+.setup .acts .btn{flex:1}
+</style>
+<div class="ov" id="setup" hidden>
+  <form class="sheet setup" id="sform" role="dialog" aria-modal="true" aria-labelledby="stitle">
+    <h2 id="stitle">Como são suas pastas?</h2>
+    <p id="sintro">Assim o app mostra em que pasta, página e espaço cada Pokémon fica. Dá para mudar depois em Configurações.</p>
+    <label class="fld">Quantas pastas
+      <input id="cb" type="number" min="1" max="20" inputmode="numeric" required>
+    </label>
+    <label class="fld">Folhas em cada pasta
+      <input id="cf" type="number" min="1" max="250" inputmode="numeric" required>
+    </label>
+    <label class="tog"><input type="checkbox" id="cfb"><span>Cada folha tem espaços na frente e no verso</span></label>
+    <div class="fld">Espaços para cartas em cada lado da folha
+      <input id="cs" type="number" min="1" max="36" inputmode="numeric" required aria-label="Espaços para cartas em cada lado da folha">
+      <div class="chips" id="cchips">
+        <button type="button" data-v="4">4</button>
+        <button type="button" data-v="9">9</button>
+        <button type="button" data-v="12">12</button>
+        <button type="button" data-v="16">16</button>
+      </div>
+    </div>
+    <div class="sum" id="csum"></div>
+    <div class="acts">
+      <button type="button" class="btn" id="ccancel">Cancelar</button>
+      <button class="btn main" id="cok">Começar</button>
+    </div>
+  </form>
+</div>
+
+<style>
+.dr-ov{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end}
+.drawer{background:var(--bg);width:min(440px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 18px 40px;animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;background:var(--bg);padding:10px 0;margin-top:-10px;z-index:1}
+.dhead h2{margin:0;font-size:26px;line-height:1.1}
+.x{width:44px;height:44px;border:0;border-radius:12px;background:var(--card);display:grid;place-items:center}
+.x svg{width:22px;height:22px}
+.bk h3{font-size:19px;margin:22px 0 6px;line-height:1.15}
+.bk p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.bk .acts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bk textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.bk .warn{color:var(--red)}
+.bk label.btn{display:inline-flex;align-items:center}
+.bk input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.cfgbox{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px;color:var(--ink)}
+.cfgbox b{display:block;font-size:17px}
+</style>
+<div class="dr-ov" id="drawer" hidden>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+    <div class="dhead"><h2 id="dtitle">Configurações</h2><button class="x" id="closecfg" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="bk">
+    <div id="acct" hidden>
+      <h3 style="margin-top:6px">Conta</h3>
+      <div class="cfgbox"><b id="acctname"></b>Suas cartas ficam salvas na sua conta.</div>
+      <div class="acts"><button class="btn" id="logout">Sair da conta</button></div>
+    </div>
+    <h3 id="pastash" style="margin-top:6px">Pastas</h3>
+    <div class="cfgbox" id="cfgtxt"></div>
+    <div class="acts"><button class="btn main" id="editcfg">Alterar pastas</button></div>
+    <h3>Onde ficam os dados</h3>
+    <p id="where">As marcações ficam salvas neste navegador, neste aparelho. Faça um backup de vez em quando ou antes de trocar de celular.</p>
+    <h3>Fazer backup</h3>
+    <p>Copie o texto abaixo e guarde onde quiser, como num e-mail para você mesmo ou numa nota. Ele leva as cartas marcadas e o jeito das pastas.</p>
+    <div class="acts">
+      <button class="btn main" id="copy">Copiar backup</button>
+      <button class="btn" id="dl">Baixar arquivo</button>
+    </div>
+    <textarea id="out" readonly aria-label="Texto do backup"></textarea>
+    <h3>Restaurar um backup</h3>
+    <p>Cole o texto de um backup aqui ou escolha o arquivo.</p>
+    <textarea id="inp" aria-label="Colar backup"></textarea>
+    <div class="acts" style="margin-top:10px">
+      <button class="btn main" id="imp">Restaurar texto colado</button>
+      <label class="btn">Escolher arquivo<input type="file" id="file" accept=".json,application/json,text/plain"></label>
+    </div>
+    <h3>Apagar tudo</h3>
+    <p>Desmarca todas as cartas deste aparelho. Faça um backup antes, se quiser guardar.</p>
+    <div class="acts"><button class="btn" id="reset">Apagar todas as marcações</button></div>
+  </div>
+  </aside>
+</div>
+
+<style>
+.auth{position:fixed;inset:0;z-index:40;background:var(--red);overflow-y:auto;display:flex;flex-direction:column;padding:24px 16px}
+.abox{margin:auto;width:100%;max-width:420px;background:var(--bg);border-radius:22px;padding:24px 20px 22px;flex:none}
+.abrand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.abrand img{width:52px;height:52px}
+.abrand h1{font-size:30px}
+.atag{margin:0 0 18px;color:var(--mute);font-size:15px}
+.atabs{margin-bottom:16px}
+.atabs button{flex:1}
+.fld input[type=password],.fld input[type=text]{font-size:18px}
+.ahint{margin:-4px 0 12px;font-size:14px;color:var(--mute)}
+.aerr{min-height:1.4em;margin:0 0 10px;color:var(--red);font-weight:500;font-size:15px}
+#ago{width:100%}
+.aload{padding:20px 0;color:var(--mute);text-align:center}
+.aload .btn{margin-top:12px}
+</style>
+<div class="auth" id="auth" hidden>
+  <div class="abox">
+    <div class="abrand"><img src="logo.svg" alt="" width="52" height="52"><h1>Pokédex TCG</h1></div>
+    <p class="atag">Sua coleção de cartas Pokémon, com um espaço para cada Pokémon.</p>
+    <div class="aload" id="aload"><span id="aloadtxt">Carregando…</span><br><button class="btn" id="areload" hidden>Tentar de novo</button></div>
+    <form id="aform" hidden novalidate>
+      <div class="seg atabs" role="group" aria-label="Entrar ou criar conta">
+        <button type="button" data-m="in" aria-pressed="true">Entrar</button>
+        <button type="button" data-m="up" aria-pressed="false">Criar conta</button>
+      </div>
+      <label class="fld">Nome de usuário
+        <input id="au" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+      </label>
+      <label class="fld">Senha
+        <input id="ap" type="password" autocomplete="current-password">
+      </label>
+      <label class="fld" id="ap2w" hidden>Repita a senha
+        <input id="ap2" type="password" autocomplete="new-password">
+      </label>
+      <p class="ahint" id="ahint" hidden>Use de 3 a 20 letras, números, ponto, traço ou sublinhado. A senha precisa de pelo menos 6 caracteres. Guarde bem a senha: como o app não pede e-mail, não dá para recuperá-la.</p>
+      <p class="aerr" id="aerr" role="alert"></p>
+      <button class="btn main" id="ago">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div class="ov" id="askimp" hidden style="z-index:26">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="imptitle">
+    <h2 id="imptitle" style="margin:0 0 8px;font-size:24px;line-height:1.1">Levar as cartas deste aparelho?</h2>
+    <p id="imptxt" style="margin:0 0 18px;color:var(--mute)"></p>
+    <div class="shf" style="margin-top:0;border:0;padding-top:0">
+      <button class="btn" id="impno">Começar vazia</button>
+      <button class="btn main" id="impyes">Levar as cartas</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo">Desfazer</button></div>
+
+<script src="data.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+{
+const TOTAL = 1025;
+const KEY = 'pokedex-tcg-v1';
+const GENS = [[1,151,'Kanto'],[152,251,'Johto'],[252,386,'Hoenn'],[387,493,'Sinnoh'],[494,649,'Unova'],[650,721,'Kalos'],[722,809,'Alola'],[810,905,'Galar e Hisui'],[906,1025,'Paldea']];
+const KIND = {N:'Normal', F:'Foil', A:'Full art', O:'Sem tipo definido', '-':'Não tenho'};
+const DEFAULT_CFG = {b: 3, f: 50, fb: true, s: 4};
+const NAMES = window.POKE_NAMES || [];
+const TYPES = window.POKE_TYPES || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(3, '0');
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const fmt = n => n.toLocaleString('pt-BR');
+const hot = window.claude && window.claude.hot;
+const CLOUD = !!window.FIREBASE_CONFIG;            // com Firebase: login e dados na nuvem
+const app = window.pokeApp = {cloud: null, user: null};
+
+// --- estado: col = { "25": "F", ... } (só as cartas que vocês têm); cfg = pastas
+let col = {}, cfg = {...DEFAULT_CFG}, canSave = true;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const d = JSON.parse(raw); if (d && d.c) return d; }
+  } catch (e) { canSave = false; }
+  return null;
+}
+function persist() {
+  if (CLOUD) { if (app.cloud && app.user) app.cloud.save({c: col, cfg}); return; }
+  try { localStorage.setItem(KEY, JSON.stringify({v: 1, c: col, cfg, t: Date.now()})); canSave = true; }
+  catch (e) { canSave = false; }
+  $('save').textContent = canSave ? 'Salvo neste aparelho' : 'Não está salvando';
+  $('save').style.background = canSave ? '' : '#1b1b22';
+}
+const st = n => col[n] || '-';
+const genOf = n => GENS.findIndex(g => n >= g[0] && n <= g[1]) + 1;
+// cfg: b = pastas, f = folhas por pasta, fb = usa frente e verso, s = espaços por lado
+function normCfg(c) {
+  if (!c) return null;
+  const ok = x => Number.isInteger(x) && x > 0 && x <= 500;
+  if (ok(c.b) && ok(c.f) && ok(c.s)) return {b: c.b, f: c.f, fb: c.fb !== false, s: c.s};
+  if (ok(c.b) && ok(c.p) && ok(c.s)) return {b: c.b, f: Math.ceil(c.p / 2), fb: true, s: c.s}; // formato antigo, em páginas
+  return null;
+}
+const pagesPer = () => cfg.f * (cfg.fb ? 2 : 1);
+const perBinder = () => pagesPer() * cfg.s;
+const capacity = () => cfg.b * perBinder();
+const lastSpread = () => cfg.fb ? Math.floor(pagesPer() / 2) : pagesPer() - 1;
+
+function where(n) {
+  if (n > capacity()) return null;
+  const i = n - 1, b = Math.floor(i / perBinder()), w = i % perBinder();
+  const page = Math.floor(w / cfg.s);
+  return cfg.fb
+    ? {binder: b + 1, page: page + 1, sheet: Math.floor(page / 2) + 1, side: page % 2 ? 'verso' : 'frente', pos: w % cfg.s + 1, spread: Math.floor((page + 1) / 2)}
+    : {binder: b + 1, page: page + 1, sheet: page + 1, side: '', pos: w % cfg.s + 1, spread: page};
+}
+function spr(n) {
+  const k = (n - 1) % 128, s = Math.floor((n - 1) / 128);
+  return `background-image:url(img/s${s}.webp);background-position:${(k % 16) / 15 * 100}% ${Math.floor(k / 16) / 7 * 100}%`;
+}
+// atributos comuns de uma carta: estado, tipos (para o fundo full art) e atraso do brilho
+function pkAttrs(n) {
+  const t1 = TYPES[(n - 1) * 2] || 'a', t2 = TYPES[(n - 1) * 2 + 1] || '-';
+  return `data-n="${n}" data-s="${st(n)}" data-t1="${t1}" data-t2="${t2}" style="--d:${-((n * 0.73) % 3.6).toFixed(2)}s"`;
+}
+
+// --- lista
+const grid = $('grid');
+grid.innerHTML = NAMES.map((nm, i) => {
+  const n = i + 1;
+  return `<button class="card pk" ${pkAttrs(n)} aria-label="${esc(nm)}"><span class="b2"></span><span class="sp" style="${spr(n)}"></span><span class="no">#${pad(n)}</span><span class="nm">${esc(nm)}</span><i class="tg"></i></button>`;
+}).join('');
+const cards = [...grid.children];
+const keys = NAMES.map((nm, i) => norm(nm) + ' ' + (i + 1) + ' ' + pad(i + 1));
+
+$('gen').innerHTML = '<option value="">Gerações</option>' + GENS.map((g, i) => `<option value="${i + 1}">Geração ${i + 1} · ${g[2]}</option>`).join('');
+
+let show = 'all';
+function filter() {
+  const q = norm($('q').value.trim()), g = +$('gen').value, k = $('kind').value;
+  let c = 0;
+  cards.forEach((el, i) => {
+    const n = i + 1, s = st(n);
+    const ok = (!q || keys[i].includes(q)) && (!g || genOf(n) === g) && (show === 'all' || (show === 'have') === (s !== '-')) && (!k || s === k);
+    el.hidden = !ok; if (ok) c++;
+  });
+  $('count').textContent = `Mostrando ${fmt(c)} Pokémon`;
+  $('none').hidden = c > 0;
+  $('clear').disabled = !(q || g || k || show !== 'all');
+}
+$('q').addEventListener('input', filter);
+$('gen').addEventListener('change', filter);
+$('kind').addEventListener('change', e => { if (e.target.value && show === 'miss') setShow('all'); filter(); });
+function setShow(v) {
+  show = v;
+  document.querySelectorAll('.seg [data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === v));
+}
+document.querySelectorAll('.seg [data-f]').forEach(b => b.addEventListener('click', () => { setShow(b.dataset.f); filter(); }));
+$('clear').addEventListener('click', () => {
+  $('q').value = ''; $('gen').value = ''; $('kind').value = ''; setShow('all'); filter();
+});
+grid.addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openSheet(+c.dataset.n); });
+
+// --- resumo no topo e progresso
+function totals() {
+  const t = {all: 0, N: 0, F: 0, A: 0, O: 0};
+  for (const k in col) { if (+k <= TOTAL) { t.all++; t[col[k]]++; } }
+  return t;
+}
+function summary() {
+  const t = totals();
+  $('pct').textContent = Math.floor(t.all / TOTAL * 100) + '%';
+  $('have').textContent = fmt(t.all);
+  $('kinds').textContent = `${fmt(t.N + t.O)} ${t.N + t.O === 1 ? 'normal' : 'normais'} · ${fmt(t.F)} foil · ${fmt(t.A)} full art · faltam ${fmt(TOTAL - t.all)}`;
+  $('bar').style.width = (t.all / TOTAL * 100) + '%';
+}
+function bars(rows) {
+  return rows.map(r => `<div class="row"><span>${esc(r.l)}<small>${esc(r.s)}</small></span><span class="t"><i style="width:${r.n ? r.h / r.n * 100 : 0}%"></i></span><b>${r.n ? fmt(r.h) + '/' + fmt(r.n) : 'livre'}</b></div>`).join('');
+}
+function countRange(a, z) { let h = 0; for (let n = a; n <= z; n++) if (col[n]) h++; return h; }
+function progress() {
+  $('pgen').innerHTML = bars(GENS.map((g, i) => ({l: 'Geração ' + (i + 1), s: g[2], h: countRange(g[0], g[1]), n: g[1] - g[0] + 1})));
+  const rows = [];
+  for (let b = 0; b < cfg.b; b++) {
+    const a = b * perBinder() + 1, z = Math.min(TOTAL, a + perBinder() - 1);
+    rows.push(a > TOTAL ? {l: 'Pasta ' + (b + 1), s: 'para Pokémon novos', h: 0, n: 0} : {l: 'Pasta ' + (b + 1), s: `nº ${a} a ${z}`, h: countRange(a, z), n: z - a + 1});
+  }
+  if (capacity() < TOTAL) rows.push({l: 'Fora das pastas', s: `nº ${capacity() + 1} a ${TOTAL}`, h: countRange(capacity() + 1, TOTAL), n: TOTAL - capacity()});
+  $('pbind').innerHTML = bars(rows);
+  const t = totals();
+  $('pkind').innerHTML = `<div><b>${fmt(t.N + t.O)}</b><span>Normal</span></div><div class="f"><b>${fmt(t.F)}</b><span>Foil</span></div><div class="a"><b>${fmt(t.A)}</b><span>Full art</span></div>`;
+}
+
+// --- pastas
+let binder = 0, spread = 0, flashN = 0;
+const colsFor = s => s === 4 ? 2 : s <= 3 ? s : s <= 8 ? 2 : s <= 12 ? 3 : 4;
+function slotHtml(n) {
+  if (n > TOTAL) return `<div class="free">nº ${n}<br>livre</div>`;
+  return `<button class="slot pk${n === flashN ? ' flash' : ''}" ${pkAttrs(n)} aria-label="${esc(NAMES[n - 1])}"><span class="b2"></span><span class="sp" style="${spr(n)}"></span><span class="no">#${pad(n)}</span><span class="nm">${esc(NAMES[n - 1])}</span></button>`;
+}
+function pageHtml(p) {
+  if (p === 'back') return `<div class="page blank">Verso sem cartas</div>`;
+  if (p < 0 || p >= pagesPer()) return `<div class="page blank">${p < 0 ? 'Capa' : 'Fim da pasta'}</div>`;
+  const first = binder * perBinder() + p * cfg.s + 1;
+  let s = ''; for (let j = 0; j < cfg.s; j++) s += slotHtml(first + j);
+  return `<div class="page"><h3>${cfg.fb ? `<span>Página ${p + 1}</span><span>Folha ${Math.floor(p / 2) + 1}, ${p % 2 ? 'verso' : 'frente'}</span>` : `<span>Folha ${p + 1}</span>`}</h3><div class="slots${cfg.s > 6 ? ' dense' : ''}" style="--cols:${colsFor(cfg.s)}">${s}</div></div>`;
+}
+function drawBinderButtons() {
+  $('bsel').innerHTML = Array.from({length: cfg.b}, (_, i) => `<button data-b="${i}" aria-pressed="${i === binder}">Pasta ${i + 1}</button>`).join('');
+  $('sr').max = lastSpread();
+  $('jn').max = capacity();
+  $('legend').textContent = (cfg.fb
+    ? `Cada pasta tem ${cfg.f} folhas com cartas na frente e no verso, ${cfg.s} por lado: ${cfg.s * 2} espaços por folha e ${fmt(perBinder())} por pasta. Com a pasta aberta, à esquerda fica o verso de uma folha e à direita a frente da próxima.`
+    : `Cada pasta tem ${cfg.f} folhas com cartas só na frente, ${cfg.s} por folha: ${fmt(perBinder())} espaços por pasta.`)
+    + (capacity() > TOTAL ? ` Os espaços depois do nº 1025 estão livres para Pokémon novos.` : '');
+}
+function drawBinder() {
+  if (binder >= cfg.b) binder = 0;
+  if (spread > lastSpread()) spread = 0;
+  const a = binder * perBinder() + 1, z = Math.min(TOTAL, a + perBinder() - 1);
+  $('btitle').textContent = `Pasta ${binder + 1} · nº ${fmt(a)} a ${fmt(a + perBinder() - 1)}`;
+  $('bstat').textContent = a > TOTAL ? 'livre para Pokémon novos' : `${fmt(countRange(a, z))} de ${fmt(z - a + 1)} cartas`;
+  $('spread').innerHTML = cfg.fb ? pageHtml(spread * 2 - 1) + pageHtml(spread * 2) : pageHtml(spread === 0 ? -1 : 'back') + pageHtml(spread);
+  $('sr').value = spread;
+  $('prev').disabled = spread === 0; $('next').disabled = spread >= lastSpread();
+  document.querySelectorAll('#bsel button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.b === binder));
+}
+$('bsel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; binder = +b.dataset.b; spread = 0; flashN = 0; drawBinder(); });
+$('prev').addEventListener('click', () => { if (spread > 0) { spread--; flashN = 0; drawBinder(); } });
+$('next').addEventListener('click', () => { if (spread < lastSpread()) { spread++; flashN = 0; drawBinder(); } });
+$('sr').addEventListener('input', e => { spread = +e.target.value; flashN = 0; drawBinder(); });
+$('spread').addEventListener('click', e => { const s = e.target.closest('.slot[data-n]'); if (s) openSheet(+s.dataset.n); });
+function goTo(n) {
+  const w = where(n); if (!w) return;
+  binder = w.binder - 1; spread = w.spread; flashN = n;
+  if (location.hash !== '#pastas') location.hash = 'pastas'; else route();
+  drawBinder();
+}
+$('jump').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = parseInt($('jn').value, 10);
+  if (n >= 1 && n <= capacity()) goTo(n);
+});
+document.addEventListener('keydown', e => {
+  if (!$('setup').hidden) { if (e.key === 'Escape' && !firstRun) $('setup').hidden = true; return; }
+  if (!$('ov').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+  if (!$('drawer').hidden) { if (e.key === 'Escape') closeDrawer(); return; }
+  if (view !== 'pastas' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowLeft') $('prev').click();
+  if (e.key === 'ArrowRight') $('next').click();
+});
+
+// --- ficha de um Pokémon
+let cur = 0;
+function openSheet(n) {
+  cur = n;
+  $('ssp').setAttribute('style', spr(n));
+  $('sno').textContent = '#' + pad(n);
+  $('sname').textContent = NAMES[n - 1];
+  const g = genOf(n);
+  $('sgen').textContent = `Geração ${g} · ${GENS[g - 1][2]}`;
+  const w = where(n);
+  $('sloc').innerHTML = w
+    ? (cfg.fb ? `<b>Pasta ${w.binder} · página ${w.page} · espaço ${w.pos}</b>Folha ${w.sheet}, ${w.side}` : `<b>Pasta ${w.binder} · folha ${w.sheet} · espaço ${w.pos}</b>Só na frente da folha`)
+    : `<b>Não cabe nas pastas</b>As pastas têm ${fmt(capacity())} espaços. Dá para mudar em Configurações.`;
+  $('sgo').hidden = !w;
+  markOpts();
+  $('ov').hidden = false;
+  $('sclose').focus();
+}
+function markOpts() {
+  // 'O' = tem a carta, mas o tipo não foi marcado: nenhum botão fica aceso até escolherem
+  const s = st(cur);
+  document.querySelectorAll('#sopts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === s));
+}
+function closeSheet() { $('ov').hidden = true; }
+$('sclose').addEventListener('click', closeSheet);
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) closeSheet(); });
+$('sgo').addEventListener('click', () => { const n = cur; closeSheet(); goTo(n); });
+$('sopts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  setState(cur, b.dataset.k, true);
+  markOpts();
+});
+
+let undo = null, tt = 0;
+function toast(msg, canUndo) {
+  $('tmsg').textContent = msg;
+  $('tundo').hidden = !canUndo;
+  $('toast').hidden = false;
+  clearTimeout(tt); tt = setTimeout(() => { $('toast').hidden = true; }, canUndo ? 5000 : 3500);
+}
+function setState(n, k, withToast) {
+  const before = st(n);
+  if (before === k) return;
+  if (k === '-') delete col[n]; else col[n] = k;
+  persist();
+  refresh(n);
+  if (withToast) {
+    undo = {n, k: before};
+    toast(k === '-' ? `${NAMES[n - 1]}: não temos` : `${NAMES[n - 1]}: ${KIND[k]}`, true);
+  }
+}
+$('tundo').addEventListener('click', () => {
+  if (!undo) return;
+  const u = undo; undo = null; setState(u.n, u.k, false);
+  $('toast').hidden = true;
+  if (!$('ov').hidden && cur === u.n) markOpts();
+});
+function refresh(n) {
+  const c = cards[n - 1]; if (c) c.dataset.s = st(n);
+  document.querySelectorAll(`.slot[data-n="${n}"]`).forEach(s => { s.dataset.s = st(n); });
+  summary();
+  if (view === 'progresso') progress();
+  if (view === 'pastas') $('bstat').textContent = (() => { const a = binder * perBinder() + 1, z = Math.min(TOTAL, a + perBinder() - 1); return `${fmt(countRange(a, z))} de ${fmt(z - a + 1)} cartas`; })();
+  if (!$('drawer').hidden) backupText();
+}
+function refreshAll() {
+  cards.forEach((c, i) => { c.dataset.s = st(i + 1); });
+  summary(); filter(); drawBinderButtons(); drawBinder(); progress(); backupText(); cfgText();
+}
+
+// --- configuração das pastas
+let firstRun = false;
+function readCfg() {
+  const v = id => Math.max(1, Math.min(+$(id).max, parseInt($(id).value, 10) || 0));
+  return {b: v('cb'), f: v('cf'), fb: $('cfb').checked, s: v('cs')};
+}
+function cfgSummary() {
+  const c = readCfg(), perSheet = c.s * (c.fb ? 2 : 1), per = c.f * perSheet, cap = c.b * per;
+  const pl = (n, a, b) => `${fmt(n)} ${n === 1 ? a : b}`;
+  document.querySelectorAll('#cchips button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === c.s));
+  const how = c.fb
+    ? `${pl(c.f, 'folha', 'folhas')} com ${pl(c.s, 'espaço', 'espaços')} na frente e no verso: ${pl(perSheet, 'espaço', 'espaços')} por folha e ${pl(per, 'espaço', 'espaços')} por pasta.`
+    : `${pl(c.f, 'folha', 'folhas')} com ${pl(c.s, 'espaço', 'espaços')} só na frente: ${pl(per, 'espaço', 'espaços')} por pasta.`;
+  $('csum').innerHTML = `<b>${fmt(cap)} espaços no total</b>${how}<span>` + (cap >= TOTAL
+    ? `Cabe a Pokédex inteira (1.025)${cap > TOTAL ? ` e sobram ${fmt(cap - TOTAL)} espaços para Pokémon novos` : ''}.`
+    : `Cabem os Pokémon do nº 1 ao ${fmt(cap)}. Faltam ${fmt(TOTAL - cap)} espaços para a Pokédex inteira.`) + '</span>';
+}
+function openSetup(first) {
+  firstRun = first;
+  $('cb').value = cfg.b; $('cf').value = cfg.f; $('cfb').checked = cfg.fb; $('cs').value = cfg.s;
+  $('stitle').textContent = first ? 'Como são suas pastas?' : 'Alterar pastas';
+  $('sintro').textContent = first
+    ? 'Assim o app mostra em que pasta, página e espaço cada Pokémon fica. Dá para mudar depois em Configurações. Se você já usa o app em outro aparelho, restaure seu backup em Configurações.'
+    : 'As cartas marcadas continuam as mesmas. Só muda onde cada uma fica nas pastas.';
+  $('cok').textContent = first ? 'Começar' : 'Salvar';
+  $('ccancel').hidden = first;
+  cfgSummary();
+  $('setup').hidden = false;
+}
+['cb', 'cf', 'cfb', 'cs'].forEach(id => $(id).addEventListener('input', cfgSummary));
+$('cfb').addEventListener('change', cfgSummary);
+$('cchips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('cs').value = b.dataset.v; cfgSummary(); });
+$('ccancel').addEventListener('click', () => { $('setup').hidden = true; });
+$('sform').addEventListener('submit', e => {
+  e.preventDefault();
+  cfg = readCfg(); binder = 0; spread = 0; flashN = 0;
+  persist(); $('setup').hidden = true; refreshAll();
+  if (!firstRun) toast('Pastas atualizadas', false);
+});
+$('editcfg').addEventListener('click', () => openSetup(false));
+$('bcfg').addEventListener('click', () => openSetup(false));
+function cfgText() {
+  $('cfgtxt').innerHTML = `<b>${cfg.b} ${cfg.b === 1 ? 'pasta' : 'pastas'} · ${cfg.f} folhas ${cfg.fb ? 'frente e verso' : 'só na frente'} · ${cfg.s} por lado</b>${fmt(perBinder())} espaços por pasta, ${fmt(capacity())} no total` + (capacity() < TOTAL ? `, faltam ${fmt(TOTAL - capacity())} para a Pokédex inteira` : '');
+}
+
+// --- backup
+function backupJSON() {
+  return JSON.stringify({app: 'pokedex-tcg', v: 1, data: new Date().toLocaleDateString('pt-BR'), cfg, c: col});
+}
+function backupText() { $('out').value = backupJSON(); }
+function readBackup(txt) {
+  try {
+    const d = JSON.parse(txt), c = d && (d.c || d);
+    if (!c || typeof c !== 'object') throw 0;
+    const out = {};
+    for (const k in c) if (/^\d+$/.test(k) && +k >= 1 && +k <= TOTAL && /^[NFAO]$/.test(c[k])) out[k] = c[k];
+    return {c: out, cfg: normCfg(d.cfg)};
+  } catch (e) { return null; }
+}
+function applyBackup(d, label) {
+  col = d.c; if (d.cfg) cfg = d.cfg;
+  persist(); refreshAll(); undo = null;
+  toast(`${label}: ${fmt(Object.keys(col).length)} cartas`, false);
+}
+$('copy').addEventListener('click', async () => {
+  backupText();
+  try { await navigator.clipboard.writeText($('out').value); $('copy').textContent = 'Copiado!'; }
+  catch (e) { $('out').select(); $('copy').textContent = 'Selecionei o texto: copie'; }
+  setTimeout(() => { $('copy').textContent = 'Copiar backup'; }, 2500);
+});
+const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+$('dl').hidden = framed;
+$('dl').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([backupJSON()], {type: 'application/json'}));
+  a.download = 'pokedex-tcg-backup.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('imp').addEventListener('click', () => {
+  const d = readBackup($('inp').value);
+  if (!d) { $('imp').textContent = 'Texto inválido'; setTimeout(() => { $('imp').textContent = 'Restaurar texto colado'; }, 2500); return; }
+  applyBackup(d, 'Backup restaurado'); $('inp').value = '';
+});
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const d = readBackup(await f.text());
+  if (d) applyBackup(d, 'Backup restaurado'); else toast('Esse arquivo não é um backup válido', false);
+  e.target.value = '';
+});
+let armed = 0;
+const resetLabel = () => { $('reset').textContent = 'Apagar todas as marcações'; $('reset').classList.remove('main'); };
+$('reset').addEventListener('click', () => {
+  if (!armed) {
+    armed = setTimeout(() => { armed = 0; resetLabel(); }, 4000);
+    $('reset').textContent = 'Toque de novo para apagar'; $('reset').classList.add('main'); return;
+  }
+  clearTimeout(armed); armed = 0; resetLabel();
+  applyBackup({c: {}, cfg: null}, 'Marcações apagadas');
+});
+
+// --- navegação por abas
+const VIEWS = ['lista', 'pastas', 'progresso'];
+function openDrawer() { backupText(); cfgText(); $('drawer').hidden = false; $('closecfg').focus(); }
+function closeDrawer() { $('drawer').hidden = true; }
+$('opencfg').addEventListener('click', openDrawer);
+$('closecfg').addEventListener('click', closeDrawer);
+$('drawer').addEventListener('click', e => { if (e.target === $('drawer')) closeDrawer(); });
+let view = 'lista';
+function route() {
+  let h = location.hash.slice(1);
+  if (h === 'ajustes' || h === 'backup' || h === 'configuracoes') { openDrawer(); h = view; }
+  view = VIEWS.includes(h) ? h : 'lista';
+  VIEWS.forEach(v => { $('v-' + v).hidden = v !== view; });
+  document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (view === 'pastas') drawBinder();
+  if (view === 'progresso') progress();
+}
+addEventListener('hashchange', route);
+
+// --- início
+function start(d) {
+  const saved = load();
+  col = (saved && saved.c) || (d && d.c) || {};
+  const c = normCfg(saved && saved.cfg) || normCfg(d && d.cfg);
+  if (c) cfg = c;
+  if (!canSave) {
+    $('save').textContent = 'Não está salvando'; $('save').style.background = '#1b1b22';
+    $('where').innerHTML = '<span class="warn">Este navegador não está deixando o app salvar.</span> As marcações se perdem ao fechar a página: use o backup para guardar.';
+  }
+  refreshAll(); route();
+  if (!c) openSetup(true);
+}
+// --- contas (só quando o Firebase está configurado)
+function setStatus(txt, warn) {
+  $('save').textContent = txt;
+  $('save').style.background = warn ? '#1b1b22' : '';
+}
+app.setStatus = setStatus;
+let mode = 'in', loadTimer = 0;
+function showAuthLoading(txt) {
+  $('auth').hidden = false; $('aform').hidden = true; $('aload').hidden = false;
+  $('aloadtxt').textContent = txt || 'Carregando…'; $('areload').hidden = true;
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(() => {
+    $('aloadtxt').textContent = 'Está demorando para conectar. Confira a internet.';
+    $('areload').hidden = false;
+  }, 12000);
+}
+function showAuthForm() {
+  clearTimeout(loadTimer);
+  $('auth').hidden = false; $('aload').hidden = true; $('aform').hidden = false;
+  $('aerr').textContent = '';
+  setTimeout(() => $('au').focus(), 50);
+}
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.atabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  $('ap2w').hidden = m !== 'up'; $('ahint').hidden = m !== 'up';
+  $('ap').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+  $('ago').textContent = m === 'up' ? 'Criar conta' : 'Entrar';
+  $('aerr').textContent = '';
+}
+document.querySelectorAll('.atabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+$('areload').addEventListener('click', () => location.reload());
+$('aform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('au').value.trim().toLowerCase(), p = $('ap').value;
+  const err = t => { $('aerr').textContent = t; };
+  if (!/^[a-z0-9._-]{3,20}$/.test(u)) return err('Use de 3 a 20 letras, números, ponto, traço ou sublinhado, sem espaços nem acentos.');
+  if (p.length < 6) return err('A senha precisa ter pelo menos 6 caracteres.');
+  if (mode === 'up' && p !== $('ap2').value) return err('As duas senhas não estão iguais.');
+  if (!app.cloud) return err('Ainda conectando. Tente de novo em alguns segundos.');
+  $('ago').disabled = true; err('');
+  try {
+    if (mode === 'up') await app.cloud.signUp(u, p); else await app.cloud.signIn(u, p);
+    showAuthLoading('Abrindo sua coleção…');
+    $('ap').value = ''; $('ap2').value = '';
+  } catch (x) { err(x.message); }
+  $('ago').disabled = false;
+});
+$('logout').addEventListener('click', async () => {
+  closeDrawer(); showAuthLoading('Saindo…');
+  try { await app.cloud.signOut(); } catch (e) { showAuthForm(); }
+});
+
+app.begin = (d, info) => {
+  clearTimeout(loadTimer);
+  app.user = info.name;
+  col = (d && d.c) || {};
+  const c = normCfg(d && d.cfg);
+  cfg = c || {...DEFAULT_CFG};
+  $('auth').hidden = true;
+  $('acct').hidden = false; $('acctname').textContent = info.name;
+  $('pastash').style.marginTop = '';
+  $('where').textContent = 'Suas cartas ficam salvas na sua conta e aparecem em qualquer aparelho em que você entrar com seu usuário. O app também guarda uma cópia no aparelho, para funcionar sem internet.';
+  setStatus('Salvo na nuvem');
+  binder = 0; spread = 0; flashN = 0;
+  refreshAll(); route();
+  const local = info.isNew ? load() : null;
+  const n = local && local.c ? Object.keys(local.c).length : 0;
+  if (n) {
+    $('imptxt').textContent = `Este aparelho tem ${fmt(n)} ${n === 1 ? 'carta marcada' : 'cartas marcadas'} de antes de você criar a conta. Quer levar para a sua conta nova?`;
+    $('askimp').hidden = false;
+    app.pendingImport = local;
+  } else if (!c) openSetup(true);
+};
+$('impyes').addEventListener('click', () => {
+  const l = app.pendingImport; $('askimp').hidden = true;
+  col = l.c; const c = normCfg(l.cfg); if (c) cfg = c;
+  persist(); refreshAll();
+  if (!c) openSetup(true); else toast(`${fmt(Object.keys(col).length)} cartas levadas para a sua conta`, false);
+});
+$('impno').addEventListener('click', () => { $('askimp').hidden = true; openSetup(true); });
+app.remote = d => {
+  const c = normCfg(d && d.cfg);
+  const next = JSON.stringify([(d && d.c) || {}, c || cfg]);
+  if (next === JSON.stringify([col, cfg])) return;
+  col = (d && d.c) || {}; if (c) cfg = c;
+  refreshAll();
+  if (!$('ov').hidden) markOpts();
+};
+app.signedOut = () => {
+  app.user = null; col = {}; cfg = {...DEFAULT_CFG};
+  $('acct').hidden = true; $('askimp').hidden = true; $('setup').hidden = true; closeDrawer(); closeSheet();
+  refreshAll(); setMode('in'); showAuthForm();
+};
+app.authFail = txt => {
+  showAuthLoading(txt); clearTimeout(loadTimer); $('areload').hidden = false;
+};
+
+if (CLOUD) {
+  showAuthLoading();
+} else {
+  if (hot) hot.snapshot(() => ({c: col, cfg}));
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+
+// --- app instalável (funciona quando hospedado, por exemplo no GitHub Pages)
+if ('serviceWorker' in navigator && !framed) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+}
+</script>
+<script type="module" src="cloud.js"></script>
+</body>
+</html>
